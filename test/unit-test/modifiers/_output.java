@@ -70,3 +70,16 @@ public static final class ClassWithModifiers {
   @AnnotationOne
   void onlyAnnotations() {}
 }
+
+class ClassWithCommentsBetweenModifiers {
+
+  private /* final */ static int blockComment;
+
+  /* moves with public */ public static int sortedBlockComment;
+
+  public static int lineComment; // line comment
+
+  public /* before annotation */ @AnnotationOne int annotation;
+
+  public /* synchronized */ static void method(final /* parameter */ int a) {}
+}
