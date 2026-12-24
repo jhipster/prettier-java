@@ -31,4 +31,16 @@ public class Cast {
         int a = (int) x++;
         int b = (int) (x)--;
     }
+
+    void castSignedExpression() {
+        Object a = (Object) (-x);
+        Long b = (Long) (+x);
+        T c = (T) (++x);
+        Object[] d = (Object[]) (--x);
+        Object e = (A & B) (-x);
+        Object f = (Object) (x++);
+        Object g = (Object) (~x);
+        int h = (int) (-x);
+        double i = (double) (++x);
+    }
 }

@@ -769,6 +769,14 @@ export function needsParentheses(path: NamedNodePath) {
         parent?.type === SyntaxType.ObjectCreationExpression
       );
 
+    case SyntaxType.ArrayCreationExpression:
+      // `(new int[1])[0]` reads an element, `new int[1][0]` creates a 2D array
+      return (
+        parent?.type === SyntaxType.ArrayAccess &&
+        parent.arrayNode === node &&
+        !node.valueNode
+      );
+
     case SyntaxType.UpdateExpression:
       if (parent?.type === SyntaxType.UnaryExpression) {
         return node.children[0].type.startsWith(parent.operatorNode.type);
@@ -781,6 +789,13 @@ export function needsParentheses(path: NamedNodePath) {
             node.type === SyntaxType.UnaryExpression &&
             node.operatorNode.type === parent.operatorNode.type &&
             (node.operatorNode.type === "+" || node.operatorNode.type === "-")
+          );
+
+        case SyntaxType.CastExpression:
+          // `(Foo) -bar` is a subtraction, only `(int) -bar` is a cast
+          return (
+            /^[+-]/.test(node.children[0].type) &&
+            !parent.typeNodes.every(isPrimitiveType)
           );
 
         case SyntaxType.InstanceofExpression:
@@ -920,6 +935,7 @@ export function needsParentheses(path: NamedNodePath) {
         case SyntaxType.UnaryExpression:
         case SyntaxType.BinaryExpression:
         case SyntaxType.CastExpression:
+        case SyntaxType.InstanceofExpression:
         case SyntaxType.MethodReference:
         case SyntaxType.ObjectCreationExpression:
           return true;
@@ -994,6 +1010,12 @@ function willReturnOrThrowStatementBreak(path: NamedNodePath) {
 }
 
 const isLogicalOperator = createTypeCheckFunction(["||", "&&"]);
+
+const isPrimitiveType = createTypeCheckFunction([
+  SyntaxType.BooleanType,
+  SyntaxType.FloatingPointType,
+  SyntaxType.IntegralType
+]);
 
 function isSimpleType(node: NamedNode): boolean {
   const { type, children, namedChildren } = node;
