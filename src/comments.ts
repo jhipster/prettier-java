@@ -68,7 +68,11 @@ export function isPrettierIgnore(comment: CommentNode) {
   );
 }
 
-export function canAttachComment(node: SyntaxNode, ancestors: SyntaxNode[]) {
+// prettier only passes the ancestors since 3.7
+export function canAttachComment(
+  node: SyntaxNode,
+  ancestors: SyntaxNode[] = []
+) {
   if (!node.isNamed) {
     return isBinaryOperator(node) && !separatesTypes(ancestors[0]);
   }
