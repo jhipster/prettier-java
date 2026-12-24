@@ -73,7 +73,6 @@ export function canAttachComment(node: SyntaxNode, ancestors: SyntaxNode[]) {
   }
   switch (node.type) {
     case SyntaxType.EnumBodyDeclarations:
-    case SyntaxType.Modifier:
     case SyntaxType.Program:
     case SyntaxType.StringTemplateBegin:
     case SyntaxType.StringTemplateEnd:
@@ -81,7 +80,6 @@ export function canAttachComment(node: SyntaxNode, ancestors: SyntaxNode[]) {
     case SyntaxType.TextBlockTemplateBegin:
     case SyntaxType.TextBlockTemplateEnd:
     case SyntaxType.TextBlockTemplateMid:
-    case SyntaxType.Visibility:
       return false;
     case SyntaxType.ParenthesizedExpression: {
       const [parent] = ancestors;

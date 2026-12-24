@@ -307,7 +307,7 @@ export default {
 
   modifiers(path, print, _, args) {
     const parts: Doc[] = [];
-    const modifiers: string[] = [];
+    const modifiers: { value: string; doc: Doc }[] = [];
     const typeAnnotations: Doc[] = [];
 
     path.each(child => {
@@ -317,7 +317,7 @@ export default {
       ) {
         (modifiers.length ? typeAnnotations : parts).push(print(child));
       } else {
-        modifiers.push(child.node.value);
+        modifiers.push({ value: child.node.value, doc: print(child) });
         parts.push(...typeAnnotations);
         typeAnnotations.length = 0;
       }
@@ -334,11 +334,15 @@ export default {
     }
 
     modifiers.sort(
-      (a, b) => (indexByModifier.get(a) ?? -1) - (indexByModifier.get(b) ?? -1)
+      (a, b) =>
+        (indexByModifier.get(a.value) ?? -1) -
+        (indexByModifier.get(b.value) ?? -1)
     );
 
     if (modifiers.length || typeAnnotations.length) {
-      parts.push(join(" ", [...modifiers, ...typeAnnotations]));
+      parts.push(
+        join(" ", [...modifiers.map(({ doc }) => doc), ...typeAnnotations])
+      );
     }
 
     const separator =
