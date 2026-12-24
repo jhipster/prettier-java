@@ -26,10 +26,10 @@ El código formateado con Prettier se mostrará en scripts/single-printer-run/\_
 También es posible formatear un repositorio entero con Prettier ejecutando el siguiente comando:
 
 ```bash
-node scripts/update-test-ouput.js -repository relative/path/to/the/repository
+node scripts/update-test-output.js -repository relative/path/to/the/repository
 ```
 
-El resultado se guardará dentro de test-samples/repository-name.
+El resultado se guardará dentro de test-samples/repository-name. La ruta tras -repository se resuelve desde scripts/; ../app es prettier-java/app, no un app hermano del repositorio.
 
 Para comprobar la estabilidad del reformateo, puedes ejecutar Prettier varias veces con la opción `-times` (por ejemplo, 5 veces):
 
@@ -40,7 +40,7 @@ node scripts/update-test-output.js -single -times 5
 Si ejecutas:
 
 ```bash
-node scripts/update-test-ouput.js
+node scripts/update-test-output.js
 ```
 
 Simplemente se actualizarán todas las pruebas ubicadas en la carpeta test/unit-test.
