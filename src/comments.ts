@@ -10,6 +10,7 @@ import {
 } from "./node-types.ts";
 import parser from "./parser.ts";
 import {
+  createTypeCheckFunction,
   hasChild,
   isMember,
   printComment,
@@ -67,9 +68,13 @@ export function isPrettierIgnore(comment: CommentNode) {
   );
 }
 
-export function canAttachComment(node: SyntaxNode, ancestors: SyntaxNode[]) {
+// prettier only passes the ancestors since 3.7
+export function canAttachComment(
+  node: SyntaxNode,
+  ancestors: SyntaxNode[] = []
+) {
   if (!node.isNamed) {
-    return isBinaryOperator(node);
+    return isBinaryOperator(node) && !separatesTypes(ancestors[0]);
   }
   switch (node.type) {
     case SyntaxType.EnumBodyDeclarations:
@@ -377,6 +382,13 @@ const binaryOperators = new Set([
 function isBinaryOperator(node?: SyntaxNode) {
   return node !== undefined && binaryOperators.has(node.type);
 }
+
+// the operator in `A & B` and `A | B` is not printed as a node
+const separatesTypes = createTypeCheckFunction([
+  SyntaxType.CastExpression,
+  SyntaxType.CatchType,
+  SyntaxType.TypeBound
+]);
 
 type PrettierIgnoreRange = {
   start: number;

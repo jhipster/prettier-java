@@ -510,15 +510,18 @@ export function printTypeParameters(
 ) {
   const parameters = path.node.namedChildren;
 
+  if (!parameters.length) {
+    return group(["<", printDanglingCommentsInList(path), ">"]);
+  }
+
   const shouldInline =
-    parameters.length === 0 ||
-    (parameters.length === 1 &&
-      isSimpleType(parameters[0]) &&
-      !parameters.some(
-        ({ comments }) =>
-          comments?.length &&
-          comments.some(({ type }) => type === SyntaxType.LineComment)
-      ));
+    parameters.length === 1 &&
+    isSimpleType(parameters[0]) &&
+    !parameters.some(
+      ({ comments }) =>
+        comments?.length &&
+        comments.some(({ type }) => type === SyntaxType.LineComment)
+    );
 
   if (shouldInline) {
     return ["<", join(", ", path.map(print, "namedChildren")), ">"];
