@@ -1,11 +1,13 @@
 import { builders } from "prettier/doc";
+import { SyntaxType } from "../node-types.ts";
 import {
+  printComment,
   printTypeParameters,
   printValue,
   type NamedNodePrinters
 } from "./helpers.ts";
 
-const { group, indent, join, line } = builders;
+const { group, hardline, indent, join, line } = builders;
 
 export default {
   boolean_type: printValue,
@@ -25,11 +27,27 @@ export default {
   },
 
   dimensions(path, print) {
+    const danglingComments = (path.node.comments ?? []).filter(
+      ({ leading, trailing }) => !leading && !trailing
+    );
     return path.map(child => {
       if (child.node.isNamed) {
         return [...(child.isFirst ? [" "] : []), print(child), " "];
       }
-      return child.node.value;
+      const { node: bracket, previous } = child;
+      const comments = danglingComments.filter(
+        ({ start }) =>
+          previous &&
+          start.index > previous.start.index &&
+          start.index < bracket.start.index
+      );
+      return [
+        ...comments.map(comment => [
+          printComment(comment),
+          comment.type === SyntaxType.LineComment ? hardline : ""
+        ]),
+        bracket.value
+      ];
     }, "children");
   },
 

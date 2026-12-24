@@ -104,10 +104,11 @@ export default {
     );
     declaration.push(path.call(print, "namedChildren", identifierIndex));
 
-    if (
-      path.node.namedChildren.some(({ type }) => type === SyntaxType.Asterisk)
-    ) {
-      declaration.push(".*");
+    const asteriskIndex = path.node.namedChildren.findIndex(
+      ({ type }) => type === SyntaxType.Asterisk
+    );
+    if (asteriskIndex !== -1) {
+      declaration.push(".", path.call(print, "namedChildren", asteriskIndex));
     }
     declaration.push(";");
 
