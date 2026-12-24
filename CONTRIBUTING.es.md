@@ -31,6 +31,8 @@ node scripts/update-test-output.js -repository relative/path/to/the/repository
 
 El resultado se guardará dentro de test-samples/repository-name. La ruta tras -repository se resuelve desde scripts/; ../app es prettier-java/app, no un app hermano del repositorio.
 
+> **Advertencia:** si `test-samples/repository-name` ya existe, el comando lo elimina recursivamente y lo sustituye por la copia nueva, así que guarda antes cualquier cambio local que quieras conservar (esto también ocurre si otro repositorio distinto tiene el mismo nombre). No pases como ruta de `-repository` el propio directorio de salida (por ejemplo, `../test-samples/repository-name`): la ruta de origen y la de destino coincidirían y el script borraría el origen antes de copiarlo.
+
 Para comprobar la estabilidad del reformateo, puedes ejecutar Prettier varias veces con la opción `-times` (por ejemplo, 5 veces):
 
 ```bash
