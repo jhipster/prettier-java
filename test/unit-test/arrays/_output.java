@@ -116,4 +116,10 @@ class Array {
     1, 2, 3,
     // internal node comment
   };
+
+  int element = (new int[1])[0];
+
+  int[] row = (new int[2][3])[1];
+
+  int initializedElement = new int[] { 1, 2 }[0];
 }
