@@ -97,4 +97,4 @@ yarn exec prettier --plugin=prettier-plugin-java --write "**/*.java"
 
 ## Contribuir
 
-Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
+Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
