@@ -1,4 +1,4 @@
-import { builders } from "prettier/doc";
+import { builders, utils } from "prettier/doc";
 import { SyntaxType } from "../node-types.ts";
 import {
   printComment,
@@ -8,6 +8,7 @@ import {
 } from "./helpers.ts";
 
 const { group, hardline, indent, join, line } = builders;
+const { willBreak } = utils;
 
 export default {
   boolean_type: printValue,
@@ -59,7 +60,11 @@ export default {
     const [firstType, ...restTypes] = path.map(print, "namedChildren");
     const bound = ["extends ", firstType];
     if (restTypes.length) {
-      bound.push(group(indent([line, "& ", ...join([line, "& "], restTypes)])));
+      bound.push(
+        group(indent([line, "& ", ...join([line, "& "], restTypes)]), {
+          shouldBreak: willBreak(firstType)
+        })
+      );
     }
     return bound;
   },

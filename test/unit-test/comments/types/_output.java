@@ -17,5 +17,32 @@ class Types<A extends B /* bound */ & C> {
       throw e;
     }
     run((A /* first */ & /* second */ B) args);
+    run(
+      (
+        A &
+        // before
+        B
+      ) args
+    );
   }
+
+  void separators() {
+    try {
+      run();
+    } catch (
+      A
+      // own line
+      | B // end of line
+      | C e
+    ) {
+      throw e;
+    }
+  }
+
+  <
+    T extends A // end of line
+      & B
+      // own line
+      & C
+  > void bounds() {}
 }
