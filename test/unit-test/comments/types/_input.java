@@ -35,7 +35,10 @@ class Types<A extends B /* bound */ & C> {
     } catch (A
       // own line
       | B // end of line
-      | C e) {
+      | /* block */ // line
+      C |
+      /* own line */
+      D e) {
       throw e;
     }
   }
@@ -43,5 +46,7 @@ class Types<A extends B /* bound */ & C> {
   <T extends A // end of line
     & B
     // own line
-    & C> void bounds() {}
+    & C &
+    /* own line */
+    D> void bounds() {}
 }

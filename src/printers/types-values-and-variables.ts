@@ -1,13 +1,15 @@
+import type { Doc } from "prettier";
 import { builders, utils } from "prettier/doc";
 import { SyntaxType } from "../node-types.ts";
 import {
   printComment,
   printTypeParameters,
+  printTypeSeparator,
   printValue,
   type NamedNodePrinters
 } from "./helpers.ts";
 
-const { group, hardline, indent, join, line } = builders;
+const { group, hardline, indent, join } = builders;
 const { willBreak } = utils;
 
 export default {
@@ -56,12 +58,18 @@ export default {
     return join(" ", path.map(print, "children"));
   },
 
-  type_bound(path, print) {
-    const [firstType, ...restTypes] = path.map(print, "namedChildren");
-    const bound = ["extends ", firstType];
+  type_bound(path, print, options) {
+    const [firstType, ...restTypes] = path.map(
+      child => [
+        child.isFirst ? "" : printTypeSeparator(child, "&", "start", options),
+        print(child)
+      ],
+      "namedChildren"
+    );
+    const bound: Doc[] = ["extends ", firstType];
     if (restTypes.length) {
       bound.push(
-        group(indent([line, "& ", ...join([line, "& "], restTypes)]), {
+        group(indent(restTypes), {
           shouldBreak: willBreak(firstType)
         })
       );

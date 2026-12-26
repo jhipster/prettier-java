@@ -13,6 +13,7 @@ import {
   printBlockStatements,
   printDanglingComments,
   printModifiers,
+  printTypeSeparator,
   printVariableDeclaration,
   returnArgumentHasLeadingComment,
   type NamedNodePath,
@@ -365,8 +366,14 @@ export default {
     return parts;
   },
 
-  catch_type(path, print) {
-    return join([line, "| "], path.map(print, "namedChildren"));
+  catch_type(path, print, options) {
+    return path.map(
+      child => [
+        child.isFirst ? "" : printTypeSeparator(child, "|", "start", options),
+        print(child)
+      ],
+      "namedChildren"
+    );
   },
 
   finally_clause(path, print) {

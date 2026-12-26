@@ -19,9 +19,9 @@ class Types<A extends B /* bound */ & C> {
     run((A /* first */ & /* second */ B) args);
     run(
       (
-        A &
+        A
         // before
-        B
+        & B
       ) args
     );
     run(
@@ -33,8 +33,8 @@ class Types<A extends B /* bound */ & C> {
     );
     run(
       (
-        A & // first
-        /* second */ B
+        A // first
+        & /* second */ B
       ) args
     );
     run(
@@ -53,7 +53,10 @@ class Types<A extends B /* bound */ & C> {
       A
       // own line
       | B // end of line
-      | C e
+      | /* block */ // line
+      C |
+      /* own line */
+      D e
     ) {
       throw e;
     }
@@ -63,6 +66,8 @@ class Types<A extends B /* bound */ & C> {
     T extends A // end of line
       & B
       // own line
-      & C
+      & C &
+      /* own line */
+      D
   > void bounds() {}
 }

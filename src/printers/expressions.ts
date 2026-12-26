@@ -17,6 +17,7 @@ import {
   printAssignment,
   printDanglingComments,
   printDanglingCommentsInList,
+  printTypeSeparator,
   shouldFlatten,
   type JavaParserOptions,
   type NamedNodePath,
@@ -455,7 +456,7 @@ export default {
     }
   },
 
-  cast_expression(path, print) {
+  cast_expression(path, print, options) {
     const { node } = path;
 
     const castGroup = group(
@@ -465,7 +466,15 @@ export default {
             "(",
             indent([
               softline,
-              join([" &", line], path.map(print, "typeNodes"))
+              path.map(
+                child => [
+                  child.isFirst
+                    ? ""
+                    : printTypeSeparator(child, "&", "end", options),
+                  print(child)
+                ],
+                "typeNodes"
+              )
             ]),
             softline,
             ")"

@@ -170,6 +170,35 @@ export function hasLeadingComments(node: SyntaxNode) {
   return node.comments?.some(({ leading }) => leading) ?? false;
 }
 
+// prints the separator before a type, on the side of the comments where it was
+export function printTypeSeparator(
+  { node, previous }: AstPath<SyntaxNode>,
+  separator: "&" | "|",
+  position: "start" | "end",
+  options: JavaParserOptions
+): Doc {
+  const breakBefore = previous?.comments?.some(
+    ({ type, trailing, start }) =>
+      trailing &&
+      (type === SyntaxType.LineComment || start.row > previous.end.row)
+  );
+  const firstComment = node.comments?.find(({ leading }) => leading);
+  const breakAfter =
+    firstComment &&
+    util.hasNewline(options.originalText, firstComment.start.index, {
+      backwards: true
+    });
+
+  if (breakBefore || breakAfter) {
+    return [
+      breakBefore ? hardline : " ",
+      separator,
+      breakAfter ? hardline : " "
+    ];
+  }
+  return position === "start" ? [line, separator, " "] : [" ", separator, line];
+}
+
 export function hasDanglingComments(node: SyntaxNode) {
   return (
     node.comments?.some(({ leading, trailing }) => !leading && !trailing) ??
