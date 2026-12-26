@@ -20,6 +20,8 @@ class Types<A extends B /* bound */ & C> {
     run((A
       // before
       & B) args);
+    run((A & /* first */ // second
+      B) args);
   }
 
   void separators() {

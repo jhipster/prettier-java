@@ -360,7 +360,7 @@ function getMemberObject(
 // the operator in `A & B` and `A | B` is not printed as a node, so its comments
 // go to the types around it
 function handleTypeSeparatorComments(commentNode: CommentNode) {
-  const { enclosingNode, start } = commentNode;
+  const { enclosingNode, start, end } = commentNode;
   if (!hasTypeSeparators(enclosingNode)) {
     return false;
   }
@@ -374,15 +374,16 @@ function handleTypeSeparatorComments(commentNode: CommentNode) {
   }
 
   const previousType = types[nextIndex - 1];
+  const nextType = types[nextIndex];
   const followsSeparator = enclosingNode.children.some(
     child =>
       isBinaryOperator(child) &&
       child.start.index > previousType.start.index &&
-      child.start.index < start.index &&
-      child.start.row === start.row
+      child.start.index < start.index
   );
-  if (followsSeparator && commentNode.type === SyntaxType.BlockComment) {
-    util.addLeadingComment(types[nextIndex], commentNode);
+  // comments at the end of a line all go to the previous type, to keep their order
+  if (followsSeparator && end.row === nextType.start.row) {
+    util.addLeadingComment(nextType, commentNode);
   } else {
     util.addTrailingComment(previousType, commentNode);
   }
