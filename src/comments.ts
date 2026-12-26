@@ -375,14 +375,31 @@ function handleTypeSeparatorComments(commentNode: CommentNode) {
 
   const previousType = types[nextIndex - 1];
   const nextType = types[nextIndex];
-  const followsSeparator = enclosingNode.children.some(
+  const separator = enclosingNode.children.find(
     child =>
       isBinaryOperator(child) &&
       child.start.index > previousType.start.index &&
       child.start.index < start.index
   );
-  // comments at the end of a line all go to the previous type, to keep their order
-  if (followsSeparator && end.row === nextType.start.row) {
+  if (!separator) {
+    util.addTrailingComment(previousType, commentNode);
+    return true;
+  }
+
+  const offset = enclosingNode.start.index;
+  const textBetween = enclosingNode.value.slice(
+    separator.end.index - offset,
+    start.index - offset
+  );
+  // a cast prints the operator at the end of the line, so only a line comment
+  // right after it goes to the previous type, elsewhere all comments at the end
+  // of a line do, to keep their order
+  const belongsToNextType =
+    enclosingNode.type === SyntaxType.CastExpression
+      ? commentNode.type === SyntaxType.BlockComment ||
+        !/^[ \t]*$/.test(textBetween)
+      : end.row === nextType.start.row;
+  if (belongsToNextType) {
     util.addLeadingComment(nextType, commentNode);
   } else {
     util.addTrailingComment(previousType, commentNode);

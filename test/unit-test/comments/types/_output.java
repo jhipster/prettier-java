@@ -26,7 +26,21 @@ class Types<A extends B /* bound */ & C> {
     );
     run(
       (
-        A /* first */ & // second
+        A &
+        /* first */ // second
+        B
+      ) args
+    );
+    run(
+      (
+        A & // first
+        /* second */ B
+      ) args
+    );
+    run(
+      (
+        A &
+        // own line
         B
       ) args
     );
