@@ -25,7 +25,7 @@ export default {
 
     const doc = printerForNodeType(path.node.type)(path, print, options, args);
 
-    return needsParentheses(path) ? ["(", doc, ")"] : doc;
+    return needsParentheses(path, options) ? ["(", doc, ")"] : doc;
   },
   embed(path, options) {
     return hasType(path, SyntaxType.StringLiteral)

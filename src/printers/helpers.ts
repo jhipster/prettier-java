@@ -748,7 +748,10 @@ export const isMember = createTypeCheckFunction([
   SyntaxType.MethodInvocation
 ]);
 
-export function needsParentheses(path: NamedNodePath) {
+export function needsParentheses(
+  path: NamedNodePath,
+  options: JavaParserOptions
+) {
   if (path.isRoot) {
     return false;
   }
@@ -758,6 +761,13 @@ export function needsParentheses(path: NamedNodePath) {
   const parentCheckResult = parentNeedsParentheses(path);
   if (typeof parentCheckResult === "boolean") {
     return parentCheckResult;
+  }
+
+  if (
+    options.experimentalOperatorPrecedence &&
+    operatorPrecedenceNeedsParentheses(path)
+  ) {
+    return true;
   }
 
   switch (node.type) {
@@ -994,6 +1004,36 @@ function willReturnOrThrowStatementBreak(path: NamedNodePath) {
 }
 
 const isLogicalOperator = createTypeCheckFunction(["||", "&&"]);
+
+const PRECEDENCE_GROUPING_OPERATORS = new Set(["||", "&&", "|", "^", "&"]);
+
+/**
+ * Mirrors Error Prone's OperatorPrecedence check for the grouping parentheses
+ * the default rules do not already print: mixed `&`, `|`, `^`, `&&`, `||`
+ * operators and binary expressions used as a ternary condition.
+ */
+function operatorPrecedenceNeedsParentheses(path: NamedNodePath): boolean {
+  const { node, parent } = path;
+  if (node.type !== SyntaxType.BinaryExpression || !parent) {
+    return false;
+  }
+
+  const operator = node.operatorNode.type;
+  if (parent.type === SyntaxType.BinaryExpression) {
+    const parentOperator = parent.operatorNode.type;
+    return (
+      getPrecedence(operator) !== getPrecedence(parentOperator) &&
+      PRECEDENCE_GROUPING_OPERATORS.has(operator) &&
+      PRECEDENCE_GROUPING_OPERATORS.has(parentOperator)
+    );
+  }
+
+  return (
+    parent.type === SyntaxType.TernaryExpression &&
+    parent.conditionNode === node &&
+    PRECEDENCE_GROUPING_OPERATORS.has(operator)
+  );
+}
 
 function isSimpleType(node: NamedNode): boolean {
   const { type, children, namedChildren } = node;

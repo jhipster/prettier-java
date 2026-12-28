@@ -31,5 +31,12 @@ export default {
       { value: "end", description: "" }
     ],
     description: "Where to print operators when binary expressions wrap lines."
+  },
+  experimentalOperatorPrecedence: {
+    type: "boolean",
+    category: "Java",
+    default: false,
+    description:
+      "Use explicit grouping parentheses for mixed `&`, `|`, `^`, `&&`, `||` operators and binary ternary conditions (e.g. to satisfy Error Prone's OperatorPrecedence check)."
   }
 } satisfies SupportOptions;
