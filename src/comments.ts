@@ -10,6 +10,7 @@ import {
 } from "./node-types.ts";
 import parser from "./parser.ts";
 import {
+  createTypeCheckFunction,
   hasChild,
   isMember,
   printComment,
@@ -120,7 +121,8 @@ export function handleLineComment(
     handleModifiersComments,
     handleNameComments,
     handleTernaryExpressionComments,
-    handleTryStatementComments
+    handleTryStatementComments,
+    handleTypeSeparatorComments
   ].some(fn => fn(commentNode, options));
 }
 
@@ -128,7 +130,8 @@ export function handleRemainingComment(commentNode: CommentNode) {
   return [
     handleFqnOrRefTypeComments,
     handleNameComments,
-    handleJumpStatementComments
+    handleJumpStatementComments,
+    handleTypeSeparatorComments
   ].some(fn => fn(commentNode));
 }
 
@@ -354,6 +357,37 @@ function getMemberObject(
     : node.objectNode;
 }
 
+// the operator in `A & B` and `A | B` is not printed as a node, so its comments
+// go to the types around it
+function handleTypeSeparatorComments(commentNode: CommentNode) {
+  const { enclosingNode, start } = commentNode;
+  if (!hasTypeSeparators(enclosingNode)) {
+    return false;
+  }
+  const types: SyntaxNode[] =
+    enclosingNode.type === SyntaxType.CastExpression
+      ? enclosingNode.typeNodes
+      : enclosingNode.namedChildren;
+  const nextIndex = types.findIndex(type => type.start.index > start.index);
+  if (nextIndex < 1) {
+    return false;
+  }
+
+  const previousType = types[nextIndex - 1];
+  const followsSeparator = enclosingNode.children.some(
+    child =>
+      isBinaryOperator(child) &&
+      child.start.index > previousType.start.index &&
+      child.start.index < start.index
+  );
+  if (followsSeparator) {
+    util.addLeadingComment(types[nextIndex], commentNode);
+  } else {
+    util.addTrailingComment(previousType, commentNode);
+  }
+  return true;
+}
+
 const binaryOperators = new Set([
   "<<",
   ">>",
@@ -377,6 +411,12 @@ const binaryOperators = new Set([
 function isBinaryOperator(node?: SyntaxNode) {
   return node !== undefined && binaryOperators.has(node.type);
 }
+
+const hasTypeSeparators = createTypeCheckFunction([
+  SyntaxType.CastExpression,
+  SyntaxType.CatchType,
+  SyntaxType.TypeBound
+]);
 
 type PrettierIgnoreRange = {
   start: number;

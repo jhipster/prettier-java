@@ -10,6 +10,7 @@ describe("prettier-java", () => {
   testSample(path.resolve(__dirname, "./expression"));
   testSample(path.resolve(__dirname, "./interface"));
   testSample(path.resolve(__dirname, "./package"));
+  testSample(path.resolve(__dirname, "./types"));
   testSample(
     path.resolve(__dirname, "./comments-blocks-and-statements/complex")
   );

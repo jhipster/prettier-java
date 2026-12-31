@@ -1,11 +1,16 @@
-import { builders } from "prettier/doc";
+import type { Doc } from "prettier";
+import { builders, utils } from "prettier/doc";
+import { SyntaxType } from "../node-types.ts";
 import {
+  printComment,
   printTypeParameters,
+  printTypeSeparator,
   printValue,
   type NamedNodePrinters
 } from "./helpers.ts";
 
-const { group, indent, join, line } = builders;
+const { group, hardline, indent, join } = builders;
+const { willBreak } = utils;
 
 export default {
   boolean_type: printValue,
@@ -25,11 +30,27 @@ export default {
   },
 
   dimensions(path, print) {
+    const danglingComments = (path.node.comments ?? []).filter(
+      ({ leading, trailing }) => !leading && !trailing
+    );
     return path.map(child => {
       if (child.node.isNamed) {
         return [...(child.isFirst ? [" "] : []), print(child), " "];
       }
-      return child.node.value;
+      const { node: bracket, previous } = child;
+      const comments = danglingComments.filter(
+        ({ start }) =>
+          previous &&
+          start.index > previous.start.index &&
+          start.index < bracket.start.index
+      );
+      return [
+        ...comments.map(comment => [
+          printComment(comment),
+          comment.type === SyntaxType.LineComment ? hardline : ""
+        ]),
+        bracket.value
+      ];
     }, "children");
   },
 
@@ -37,11 +58,21 @@ export default {
     return join(" ", path.map(print, "children"));
   },
 
-  type_bound(path, print) {
-    const [firstType, ...restTypes] = path.map(print, "namedChildren");
-    const bound = ["extends ", firstType];
+  type_bound(path, print, options) {
+    const [firstType, ...restTypes] = path.map(
+      child => [
+        child.isFirst ? "" : printTypeSeparator(child, "&", "start", options),
+        print(child)
+      ],
+      "namedChildren"
+    );
+    const bound: Doc[] = ["extends ", firstType];
     if (restTypes.length) {
-      bound.push(group(indent([line, "& ", ...join([line, "& "], restTypes)])));
+      bound.push(
+        group(indent(restTypes), {
+          shouldBreak: willBreak(firstType)
+        })
+      );
     }
     return bound;
   },
